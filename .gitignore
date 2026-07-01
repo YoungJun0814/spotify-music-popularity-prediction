@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments and editors
+.venv/
+venv/
+.env
+.idea/
+.vscode/
+.ipynb_checkpoints/
+
+# Generated data and models
+data/raw/*
+!data/raw/README.md
+data/processed/
+models/
+outputs/
+
+# Local submission materials
+presentation/
+member2_assets/
+PROJECT_README.md
+SUBMISSION_README.md
+SUBMISSION_MANIFEST.md
+CODE_PRESENTATION_CONSISTENCY_REPORT.md
+src/build_member2_assets.py
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+{
+  "raw_rows": 114000,
+  "raw_columns": 21,
+  "exact_duplicates": 0,
+  "track_id_duplicates_removed": 24259,
+  "processed_rows": 89741,
+  "processed_columns": 27,
+  "missing_values_after_cleaning": 0,
+  "popularity_threshold": 49.0,
+  "positive_rate": 0.25094438439509253,
+  "negative_rate": 0.7490556156049075,
+  "unique_genres": 113,
+  "license": "ODbL-1.0 according to Kaggle CLI dataset output",
+  "source_url": "https://www.kaggle.com/datasets/maharshipandya/-spotify-tracks-dataset"
+}

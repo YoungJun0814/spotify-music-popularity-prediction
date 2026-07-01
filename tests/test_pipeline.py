@@ -1,0 +1,94 @@
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+import pytest
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT / "src"))
+
+from music_popularity_pipeline import (  # noqa: E402
+    clean_and_engineer_features,
+    evaluate_model,
+    load_raw_data,
+    split_features,
+)
+
+
+def make_raw_frame() -> pd.DataFrame:
+    rows = []
+    for index, popularity in enumerate([5, 20, 40, 60, 80, 95]):
+        rows.append(
+            {
+                "track_id": f"track-{index}",
+                "artists": f"artist-{index}",
+                "album_name": f"album-{index}",
+                "track_name": f"song-{index}",
+                "popularity": popularity,
+                "duration_ms": 180_000 + index * 1_000,
+                "explicit": bool(index % 2),
+                "danceability": 0.4 + index * 0.02,
+                "energy": 0.5 + index * 0.02,
+                "key": index % 12,
+                "loudness": -8.0 + index * 0.2,
+                "mode": index % 2,
+                "speechiness": 0.05,
+                "acousticness": 0.2,
+                "instrumentalness": 0.01,
+                "liveness": 0.1,
+                "valence": 0.5,
+                "tempo": 100 + index,
+                "time_signature": 4,
+                "track_genre": "pop" if index % 2 else "rock",
+            }
+        )
+    rows.append({**rows[0], "popularity": 10})
+    return pd.DataFrame(rows)
+
+
+def test_cleaning_removes_duplicate_tracks_and_builds_target() -> None:
+    cleaned, summary = clean_and_engineer_features(make_raw_frame())
+
+    assert len(cleaned) == 6
+    assert cleaned["track_id"].is_unique
+    assert summary["track_id_duplicates_removed"] == 1
+    assert summary["missing_values_after_cleaning"] == 0
+    assert summary["popularity_threshold"] == 70
+    assert set(cleaned["popular"].unique()) == {0, 1}
+
+
+def test_feature_split_excludes_target_and_identity_columns() -> None:
+    cleaned, _ = clean_and_engineer_features(make_raw_frame())
+
+    audio_features, target, _ = split_features(cleaned, include_genre=False)
+    genre_features, _, _ = split_features(cleaned, include_genre=True)
+
+    excluded = {"popularity", "popular", "track_id", "track_name", "artists", "album_name"}
+    assert excluded.isdisjoint(audio_features.columns)
+    assert "track_genre" not in audio_features.columns
+    assert "track_genre" in genre_features.columns
+    assert target.equals(cleaned["popular"])
+
+
+def test_model_evaluation_returns_expected_metrics() -> None:
+    metrics = evaluate_model(
+        "example",
+        y_true=np.array([0, 0, 1, 1]),
+        y_pred=np.array([0, 1, 1, 1]),
+        y_proba=np.array([0.1, 0.6, 0.8, 0.9]),
+    )
+
+    assert metrics["model"] == "example"
+    assert metrics["accuracy"] == pytest.approx(0.75)
+    assert metrics["recall"] == pytest.approx(1.0)
+    assert metrics["roc_auc"] == pytest.approx(1.0)
+
+
+def test_missing_raw_data_has_clear_error(tmp_path: Path) -> None:
+    missing_path = tmp_path / "dataset.csv"
+
+    with pytest.raises(FileNotFoundError, match="Raw dataset not found"):
+        load_raw_data(missing_path)
