@@ -11,11 +11,9 @@ import matplotlib
 matplotlib.use("Agg")
 
 import matplotlib.pyplot as plt
-import nbformat as nbf
 import numpy as np
 import pandas as pd
 import seaborn as sns
-import tensorflow as tf
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
@@ -84,7 +82,18 @@ METADATA_COLUMNS = ["track_id", "artists", "album_name", "track_name", "track_ge
 def set_reproducibility(seed: int = RANDOM_STATE) -> None:
     random.seed(seed)
     np.random.seed(seed)
-    tf.random.set_seed(seed)
+    get_tensorflow().random.set_seed(seed)
+
+
+def get_tensorflow():
+    try:
+        import tensorflow as tf
+    except ImportError as exc:
+        raise ImportError(
+            "TensorFlow is required to train the neural network. "
+            "Install the full runtime dependencies with `python -m pip install -r requirements.txt`."
+        ) from exc
+    return tf
 
 
 def ensure_directories() -> None:
@@ -416,6 +425,7 @@ def train_random_forest(
 
 
 def build_keras_model(input_dim: int) -> tf.keras.Model:
+    tf = get_tensorflow()
     model = tf.keras.Sequential(
         [
             tf.keras.layers.Input(shape=(input_dim,)),
@@ -444,6 +454,7 @@ def train_keras_model(
     y_test: pd.Series,
     categorical_features: List[str],
 ) -> Tuple[Dict[str, float | str], tf.keras.Model, ColumnTransformer, pd.DataFrame]:
+    tf = get_tensorflow()
     preprocessor = make_preprocessor(categorical_features)
     X_train_processed = preprocessor.fit_transform(X_train)
     X_test_processed = preprocessor.transform(X_test)
@@ -713,6 +724,8 @@ def write_requirements() -> None:
 
 
 def create_notebook() -> None:
+    import nbformat as nbf
+
     notebook = nbf.v4.new_notebook()
     notebook.cells = [
         nbf.v4.new_markdown_cell(

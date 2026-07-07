@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 
@@ -92,3 +93,32 @@ def test_missing_raw_data_has_clear_error(tmp_path: Path) -> None:
 
     with pytest.raises(FileNotFoundError, match="Raw dataset not found"):
         load_raw_data(missing_path)
+
+
+def test_module_import_does_not_require_tensorflow() -> None:
+    script = f"""
+import builtins
+import sys
+
+real_import = builtins.__import__
+
+def guarded_import(name, *args, **kwargs):
+    if name == "tensorflow" or name.startswith("tensorflow."):
+        raise ImportError("TensorFlow import blocked for this test")
+    return real_import(name, *args, **kwargs)
+
+builtins.__import__ = guarded_import
+sys.path.insert(0, {str(PROJECT_ROOT / "src")!r})
+
+import music_popularity_pipeline as pipeline
+
+assert pipeline.RANDOM_STATE == 42
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert completed.returncode == 0, completed.stderr

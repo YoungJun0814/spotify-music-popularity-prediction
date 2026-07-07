@@ -119,6 +119,8 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
+The development requirements intentionally omit TensorFlow so the unit tests stay lightweight. Install `requirements.txt` when you want to run the full training pipeline.
+
 ## Limitations
 
 - Spotify popularity is a platform score observed at one point in time, not a future-hit label.
