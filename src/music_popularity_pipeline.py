@@ -23,6 +23,7 @@ from sklearn.metrics import (
     ConfusionMatrixDisplay,
     RocCurveDisplay,
     accuracy_score,
+    average_precision_score,
     classification_report,
     confusion_matrix,
     f1_score,
@@ -30,7 +31,7 @@ from sklearn.metrics import (
     recall_score,
     roc_auc_score,
 )
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedGroupKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from sklearn.utils.class_weight import compute_class_weight
@@ -340,6 +341,7 @@ def evaluate_model(name: str, y_true: Iterable[int], y_pred: Iterable[int], y_pr
         "precision": float(precision_score(y_true, y_pred, zero_division=0)),
         "recall": float(recall_score(y_true, y_pred, zero_division=0)),
         "f1": float(f1_score(y_true, y_pred, zero_division=0)),
+        "pr_auc": float(average_precision_score(y_true, y_proba)),
         "roc_auc": float(roc_auc_score(y_true, y_proba)),
     }
 
@@ -352,6 +354,40 @@ def split_features(df: pd.DataFrame, include_genre: bool) -> Tuple[pd.DataFrame,
     X = df[feature_columns].copy()
     y = df["popular"].copy()
     return X, y, categorical_features
+
+
+def primary_artist_groups(df: pd.DataFrame) -> pd.Series:
+    return (
+        df["artists"]
+        .fillna("Unknown")
+        .astype(str)
+        .str.split(";")
+        .str[0]
+        .str.strip()
+        .str.casefold()
+        .replace("", "unknown")
+    )
+
+
+def artist_group_split(df: pd.DataFrame) -> tuple[pd.Index, pd.Index, Dict[str, object]]:
+    groups = primary_artist_groups(df)
+    splitter = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
+    train_positions, test_positions = next(splitter.split(df, df["popular"], groups))
+    train_index = df.index[train_positions]
+    test_index = df.index[test_positions]
+    train_groups = set(groups.loc[train_index])
+    test_groups = set(groups.loc[test_index])
+    diagnostics = {
+        "split_strategy": "stratified_group_holdout_by_primary_artist",
+        "train_rows": int(len(train_index)),
+        "test_rows": int(len(test_index)),
+        "train_primary_artists": int(len(train_groups)),
+        "test_primary_artists": int(len(test_groups)),
+        "artist_overlap": int(len(train_groups.intersection(test_groups))),
+        "train_positive_rate": float(df.loc[train_index, "popular"].mean()),
+        "test_positive_rate": float(df.loc[test_index, "popular"].mean()),
+    }
+    return train_index, test_index, diagnostics
 
 
 def train_sklearn_models(
@@ -422,6 +458,47 @@ def train_random_forest(
     y_pred = model.predict(X_test)
     y_proba = model.predict_proba(X_test)[:, 1]
     return evaluate_model("Random forest (audio + genre)", y_test, y_pred, y_proba), model
+
+
+def evaluate_artist_holdout(df: pd.DataFrame) -> tuple[pd.DataFrame, Dict[str, object]]:
+    X, y, categorical_features = split_features(df, include_genre=True)
+    train_index, test_index, diagnostics = artist_group_split(df)
+    X_train, X_test = X.loc[train_index], X.loc[test_index]
+    y_train, y_test = y.loc[train_index], y.loc[test_index]
+
+    metrics, _models = train_sklearn_models(
+        X_train,
+        X_test,
+        y_train,
+        y_test,
+        categorical_features,
+        "audio + genre; artist holdout",
+    )
+    rf_metrics, _rf_model = train_random_forest(
+        X_train,
+        X_test,
+        y_train,
+        y_test,
+        categorical_features,
+    )
+    rf_metrics["model"] = "Random forest (audio + genre; artist holdout)"
+    metrics.append(rf_metrics)
+    metrics_df = pd.DataFrame(metrics).sort_values("f1", ascending=False).reset_index(drop=True)
+    metrics_df.to_csv(REPORTS_DIR / "model_metrics_artist_holdout.csv", index=False)
+    save_json(diagnostics, REPORTS_DIR / "artist_holdout_diagnostics.json")
+
+    plot_df = metrics_df.sort_values("f1")
+    fig, ax = plt.subplots(figsize=(9, 4.8))
+    ax.barh(plot_df["model"], plot_df["f1"], color="#2277AA", label="F1-score")
+    ax.scatter(plot_df["recall"], plot_df["model"], color="#CC3311", label="Recall", zorder=3)
+    ax.set_title("Unseen-Artist Generalization Audit")
+    ax.set_xlabel("Score")
+    ax.set_xlim(0, 1)
+    ax.legend(loc="lower right")
+    fig.tight_layout()
+    fig.savefig(FIGURES_DIR / "model_comparison_artist_holdout.png")
+    plt.close(fig)
+    return metrics_df, diagnostics
 
 
 def build_keras_model(input_dim: int) -> tf.keras.Model:
@@ -627,9 +704,15 @@ def save_prediction_examples(
     )
 
 
-def write_run_summary(summary: Dict[str, object], metrics_df: pd.DataFrame) -> None:
+def write_run_summary(
+    summary: Dict[str, object],
+    metrics_df: pd.DataFrame,
+    artist_metrics: pd.DataFrame,
+    artist_diagnostics: Dict[str, object],
+) -> None:
     best_by_f1 = metrics_df.sort_values("f1", ascending=False).iloc[0]
     keras_row = metrics_df.loc[metrics_df["model"].str.contains("Keras")].iloc[0]
+    artist_best = artist_metrics.sort_values("f1", ascending=False).iloc[0]
     content = f"""# Music Popularity Prediction
 
 ## Research Question
@@ -678,6 +761,7 @@ Positive class rate: {summary["positive_rate"]:.2%}
 - Precision: {best_by_f1["precision"]:.3f}
 - Recall: {best_by_f1["recall"]:.3f}
 - F1: {best_by_f1["f1"]:.3f}
+- PR-AUC: {best_by_f1["pr_auc"]:.3f}
 - ROC-AUC: {best_by_f1["roc_auc"]:.3f}
 
 ## Keras Neural Network Result
@@ -686,7 +770,19 @@ Positive class rate: {summary["positive_rate"]:.2%}
 - Precision: {keras_row["precision"]:.3f}
 - Recall: {keras_row["recall"]:.3f}
 - F1: {keras_row["f1"]:.3f}
+- PR-AUC: {keras_row["pr_auc"]:.3f}
 - ROC-AUC: {keras_row["roc_auc"]:.3f}
+
+## Unseen-Artist Audit
+
+- Split: stratified group holdout by primary artist
+- Train artists: {artist_diagnostics["train_primary_artists"]:,}
+- Test artists: {artist_diagnostics["test_primary_artists"]:,}
+- Artist overlap: {artist_diagnostics["artist_overlap"]:,}
+- Best model: {artist_best["model"]}
+- F1: {artist_best["f1"]:.3f}
+- PR-AUC: {artist_best["pr_auc"]:.3f}
+- ROC-AUC: {artist_best["roc_auc"]:.3f}
 
 ## Outputs
 
@@ -907,11 +1003,14 @@ def run_pipeline() -> Dict[str, object]:
     save_model_evaluation_outputs(metrics_df, y_test, nn_pred, nn_proba, model_probabilities)
     save_permutation_importance(rf_model, X_genre_test, y_test)
     save_prediction_examples(df, X_genre_test, y_test, nn_proba)
-    write_run_summary(summary, metrics_df)
+    artist_metrics, artist_diagnostics = evaluate_artist_holdout(df)
+    write_run_summary(summary, metrics_df, artist_metrics, artist_diagnostics)
 
     return {
         "summary": summary,
         "metrics": metrics_df,
+        "artist_holdout_metrics": artist_metrics,
+        "artist_holdout_diagnostics": artist_diagnostics,
         "processed_path": str(PROCESSED_DATA_PATH),
         "notebook_path": str(NOTEBOOK_PATH),
     }

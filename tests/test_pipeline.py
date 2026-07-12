@@ -13,6 +13,7 @@ sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from music_popularity_pipeline import (  # noqa: E402
     clean_and_engineer_features,
+    artist_group_split,
     evaluate_model,
     load_raw_data,
     split_features,
@@ -85,7 +86,23 @@ def test_model_evaluation_returns_expected_metrics() -> None:
     assert metrics["model"] == "example"
     assert metrics["accuracy"] == pytest.approx(0.75)
     assert metrics["recall"] == pytest.approx(1.0)
+    assert metrics["pr_auc"] == pytest.approx(1.0)
     assert metrics["roc_auc"] == pytest.approx(1.0)
+
+
+def test_artist_group_split_has_no_primary_artist_overlap() -> None:
+    raw = pd.concat([make_raw_frame()] * 5, ignore_index=True)
+    raw["track_id"] = [f"track-{index}" for index in range(len(raw))]
+    raw["artists"] = [f"artist-{index % 10}; collaborator-{index}" for index in range(len(raw))]
+    cleaned, _ = clean_and_engineer_features(raw)
+
+    train_index, test_index, diagnostics = artist_group_split(cleaned)
+    train_artists = set(cleaned.loc[train_index, "artists"].str.split(";").str[0])
+    test_artists = set(cleaned.loc[test_index, "artists"].str.split(";").str[0])
+
+    assert train_artists.isdisjoint(test_artists)
+    assert diagnostics["artist_overlap"] == 0
+    assert len(train_index) + len(test_index) == len(cleaned)
 
 
 def test_missing_raw_data_has_clear_error(tmp_path: Path) -> None:

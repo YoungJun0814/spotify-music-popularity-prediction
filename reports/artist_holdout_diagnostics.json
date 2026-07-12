@@ -1,0 +1,10 @@
+{
+  "split_strategy": "stratified_group_holdout_by_primary_artist",
+  "train_rows": 71837,
+  "test_rows": 17904,
+  "train_primary_artists": 14083,
+  "test_primary_artists": 3557,
+  "artist_overlap": 0,
+  "train_positive_rate": 0.2517504906942105,
+  "test_positive_rate": 0.24771000893655049
+}

@@ -1,21 +1,21 @@
 track_id,artists,album_name,track_name,track_genre,popularity,actual_popular,predicted_probability,predicted_popular
-1mjWhM7GQTTxJxg2F0iCRS,Armaan Malik;Rochak Kohli;Bappi Lahiri,"Dil Mein Ho Tum (From ""Cheat India"")","Dil Mein Ho Tum (From ""Cheat India"")",pop-film,62,1,0.997693,1
-4WlbfwB0LT2Ca6fqKo8J21,G. V. Prakash,Darling (Original Motion Picture Soundtrack),Anbe Anbe,pop-film,55,1,0.9974016,1
-32j96Gl0BjQHAVdMPxin43,Unni Menon;Sujatha,Roja,Pudhu Vellai Mazhai,pop-film,61,1,0.99691147,1
-5PvwPy5eRO8BPwpRzCHK3D,Ankit Tiwari,Aashiqui 2,Sunn Raha Hai,pop-film,68,1,0.99667907,1
-5GeBgck1MU2tlIkMpsn8uT,Mohit Chauhan,Tamasha,Matargashti,pop-film,62,1,0.99609995,1
-517bz7zkWELmyL4eZzJ5R9,Ankit Tiwari,Best Of Shraddha Kapoor,"Galliyan (From ""Ek Villain"")",pop-film,62,1,0.9960357,1
-5jOi67yXzjpMdl6KFNWSIe,A.R. Rahman;Karthik,Raavanan (Original Motion Picture Soundtrack),Usure Pogudhey,pop-film,64,1,0.99591464,1
-6wsMVa2M6Ktea2UbnVoMvO,Shafqat Amanat Ali,Patiala House,Kyun Main Jaagoon,pop-film,59,1,0.995805,1
-3oIWJujQwLjGBG8kZGnJkg,Sonu Nigam;Shreya Ghoshal;Kunal Ganjawala;Sadhana Sargam;Shankar Mahadevan,Salaam-E-Ishq,Salaam-E-Ishq,pop-film,57,1,0.9954572,1
-38WTxU8ZWOM7FXf7E07qcG,Rahat Fateh Ali Khan;Krishna,Namastey London (Original Motion Picture Soundtrack),Main Jahaan Rahoon,pop-film,60,1,0.9953824,1
-7tMn4y7eBEMcUFIWZPaHCM,Saindhavi;G. V. Prakash,Mayakkam Enna,Pirai Thedum,pop-film,68,1,0.99529606,1
-6Ro16W3cg8dg7um9aRLWAj,G. V. Prakash;Saindhavi,Thalaivaa (Original Motion Picture Soundtrack),Yaar Indha Saalai Oram,pop-film,56,1,0.9952334,1
-6pzlnyHTVYi5FOmrgOmC95,Arijit Singh,Kedarnath,Jaan 'Nisaar (Arijit),pop-film,71,1,0.9951741,1
-6SDH3mp9sQCNJDfDDpQTTo,Sandesh Shandilya;Sonu Nigam;Alka Yagnik,Kabhi Khushi Kabhie Gham (Original Motion Picture Soundtrack),You Are My Soniya,pop-film,59,1,0.99510837,1
-2y0hUGvHaKm2p5xmJF4HBe,Arijit Singh,Ultimate Love Songs - Arijit Singh,"Saware (From ""Phantom"")",pop-film,62,1,0.9950282,1
-4GrzhbZQQc9SrU4Vo6J3WY,Monty Sharma;Parthiv Gohil,Saawariya (Original Motion Picture Soundtrack),Yoon Shabnami,pop-film,56,1,0.99497163,1
-5mp7og60TpyNiKi2p9Morw,Yasser Desai;Jyotica Tangri,Behen Hogi Teri,Tenu Na Bol Pawaan,pop-film,63,1,0.99495625,1
-7IO5iU84tFIZ4kfvhrg4oZ,Sean Roldan;Shakthisree Gopalan,Vaayai Moodi Pesavum (Original Motion Picture Soundtrack),Kadhal Ara Onnu Vizundhuchu,pop-film,58,1,0.9947237,1
-33d0aCkd8fJUtnLTNLDOxV,Unnikrishnan,Thullatha Manamum Thullum & Nee Varuvai Ena,Innisai Paadivarum - Language: Tamil; Film: Thullatha Manamum Thullum; Film Artist 1: Vijay; Film Artist 2: Simran,pop-film,55,1,0.994722,1
-2znIV62IxtbY9gSEPdIAho,Arijit Singh,Creature 3D,Sawan Aaya Hai,pop-film,57,1,0.9946582,1
+5PvwPy5eRO8BPwpRzCHK3D,Ankit Tiwari,Aashiqui 2,Sunn Raha Hai,pop-film,68,1,0.99378,1
+08Zh9GFP2TKItpgcfRSHUV,Hariharan;Sadhana Sargam,Merupu Kalalu,Vennelave Vennelave,pop-film,57,1,0.99335784,1
+38WTxU8ZWOM7FXf7E07qcG,Rahat Fateh Ali Khan;Krishna,Namastey London (Original Motion Picture Soundtrack),Main Jahaan Rahoon,pop-film,60,1,0.9931623,1
+7fqFYPSGWGsrIocQadYubn,Vinod Rathod,Best of Bollywood Singers - Shaan & Vinod Rathod,"Chhupana Bhi Nahin Aata Vinod Rathod (From ""Baazigar"")",pop-film,59,1,0.9928577,1
+5BpRF0R7OS0NWrEccF8d26,Ankit Tiwari,"Shaamat (Ankit Tiwari Version) [From ""Ek Villain Returns""]","Shaamat (Ankit Tiwari Version) [From ""Ek Villain Returns""]",pop-film,57,1,0.99192655,1
+7r0vc8YhfpwvAwUR4oqqXe,Rahat Fateh Ali Khan;Nish Asher,Khuda Aur Mohabbat (Original Score),Khuda Aur Mohabbat (Original Score),pop-film,57,1,0.99188626,1
+4GrzhbZQQc9SrU4Vo6J3WY,Monty Sharma;Parthiv Gohil,Saawariya (Original Motion Picture Soundtrack),Yoon Shabnami,pop-film,56,1,0.9917867,1
+6YYVzVapUF3UnZQ0igasl3,Shafqat Amanat Ali,Yaariyan,Allah Waariyan,pop-film,62,1,0.9915189,1
+5z36JzylwsiLGZ3JrtUEE6,Roop Kumar Rathod,Musical Voice of Roop Kumar Rathod,"To Chalun (From ""Border"")",pop-film,63,1,0.99147177,1
+2oAy8P7WfjbZW0cWw6RnAG,Pankaj Udhas,Bollywood & Ghazal Collection of Pankaj Udhas,"Chhupana Bhi Nahin Aata (From ""Baazigar"")",pop-film,59,1,0.99130815,1
+6NmGIj2leVHRKkHEGyechJ,A.R. Rahman;S. P. Balasubrahmanyam;K. S. Chithra,Roja (Original Motion Picture Soundtrack),Yeh Haseen Vadiyan Yeh Khula Aasman,pop-film,63,1,0.9912652,1
+78KKYDENYsw6jYfuEZsqJl,A.R. Rahman;Sonu Nigam;Gulzar,Saathiya,Saathiya,pop-film,59,1,0.9912228,1
+00PXj8pxWLJ3apEnCPJTNI,Bombay Jayashri;Harish Raghavendra;O.S. Arun,Majunu,Mudher Kanave,pop-film,62,1,0.991194,1
+6sF70gMVf9jg8QEogyVqBl,Kishore Kumar,Audiobiography - Kishore Kumar,Pal Pal Dil Ke Paas - Blackmail / Soundtrack Version,pop-film,59,1,0.9911436,1
+5jOi67yXzjpMdl6KFNWSIe,A.R. Rahman;Karthik,Raavanan (Original Motion Picture Soundtrack),Usure Pogudhey,pop-film,64,1,0.9909273,1
+5GeBgck1MU2tlIkMpsn8uT,Mohit Chauhan,Tamasha,Matargashti,pop-film,62,1,0.99067986,1
+6fIVkFeP4tk5CzFTPDf9PE,Udit Narayan,Darr,Jaadu Teri Nazar,pop-film,60,1,0.9906186,1
+1mjWhM7GQTTxJxg2F0iCRS,Armaan Malik;Rochak Kohli;Bappi Lahiri,"Dil Mein Ho Tum (From ""Cheat India"")","Dil Mein Ho Tum (From ""Cheat India"")",pop-film,62,1,0.9905368,1
+53v15jUHWPDKF84Tc16Eqa,Mano;K. S. Chithra,Best Hits Of Ilaiyaraja Vol-1,"Malliga Mottu (From ""Sakthivel"")",pop-film,57,1,0.99052304,1
+32j96Gl0BjQHAVdMPxin43,Unni Menon;Sujatha,Roja,Pudhu Vellai Mazhai,pop-film,61,1,0.9904954,1
