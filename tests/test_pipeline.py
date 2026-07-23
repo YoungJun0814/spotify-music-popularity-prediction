@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -139,3 +140,23 @@ assert pipeline.RANDOM_STATE == 42
     )
 
     assert completed.returncode == 0, completed.stderr
+
+
+def test_model_card_matches_committed_evaluation_artifacts() -> None:
+    model_card = (PROJECT_ROOT / "MODEL_CARD.md").read_text(encoding="utf-8")
+    main_metrics = pd.read_csv(PROJECT_ROOT / "reports" / "model_metrics.csv")
+    artist_metrics = pd.read_csv(PROJECT_ROOT / "reports" / "model_metrics_artist_holdout.csv")
+    diagnostics = json.loads(
+        (PROJECT_ROOT / "reports" / "artist_holdout_diagnostics.json").read_text(encoding="utf-8")
+    )
+
+    keras = main_metrics.loc[main_metrics["model"].str.startswith("Keras")].iloc[0]
+    artist_logit = artist_metrics.loc[artist_metrics["model"].str.startswith("Logistic")].iloc[0]
+
+    assert f"{keras['f1']:.3f}" in model_card
+    assert f"{keras['pr_auc']:.3f}" in model_card
+    assert f"{keras['roc_auc']:.3f}" in model_card
+    assert f"{artist_logit['f1']:.3f}" in model_card
+    assert diagnostics["artist_overlap"] == 0
+    assert f"Primary-artist overlap is `{diagnostics['artist_overlap']}`" in model_card
+    assert "not a future-hit forecast" in model_card

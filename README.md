@@ -9,7 +9,7 @@
 
 A leakage-aware machine learning project that classifies Spotify tracks as popular from audio features and genre, then audits generalization on completely unseen primary artists.
 
-**Project outputs:** [executed notebook](notebooks/music_popularity_prediction.ipynb) | [latest run summary](reports/latest_run.md) | [main metrics](reports/model_metrics.csv) | [artist-holdout metrics](reports/model_metrics_artist_holdout.csv)
+**Project outputs:** [model card](MODEL_CARD.md) | [executed notebook](notebooks/music_popularity_prediction.ipynb) | [latest run summary](reports/latest_run.md) | [main metrics](reports/model_metrics.csv) | [artist-holdout metrics](reports/model_metrics_artist_holdout.csv)
 
 ![Model comparison by F1-score](figures/model_comparison_f1.png)
 
@@ -132,6 +132,7 @@ The neural network uses dense layers with dropout, class weights, and early stop
 |-- reports/               # Metrics, diagnostics, importance, and error examples
 |-- src/                   # End-to-end Python pipeline
 |-- tests/                 # Cleaning, target, split, and feature tests
+|-- MODEL_CARD.md          # Intended use, evaluation, risks, and governance
 |-- requirements.txt
 `-- README.md
 ```
